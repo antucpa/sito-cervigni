@@ -159,9 +159,16 @@ SUB=[('come-lavoro.html','Come lavoro'),('index.html#percorsi-e-situazioni','Per
 NAV=[('index.html','Home'),('chi-sono.html','Chi sono'),('SUB','Di cosa mi occupo'),('scritti.html','Scritti'),('internazionale.html','Attività internazionale'),('index.html#faq','FAQ'),('contatti.html','Contatti')]
 # Pagine di cui esiste gia' una versione EN/ES pronta (percorso relativo alla cartella site/).
 # Si aggiungono voci qui man mano che altre pagine vengono tradotte.
-LANG_LINKS={
-    # si aggiungono voci qui SOLO quando la pagina en/XX.html e es/XX.html esiste davvero
-}
+_READY_PAGES=['index.html','chi-sono.html','come-lavoro.html','test-sis.html','formazione.html','psicodramma.html','internazionale.html','contatti.html','grazie.html','privacy.html']
+LANG_LINKS={f:{'en':'en/'+f,'es':'es/'+f} for f in _READY_PAGES}
+_HREFLANG_READY=set(_READY_PAGES)
+def _hreflang(fname):
+    if fname not in _HREFLANG_READY: return ''
+    base='' if fname=='index.html' else fname
+    tags=[f'<link rel="alternate" hreflang="it" href="https://www.antoniocervigni.it/{base}">']
+    for l in ('en','es'): tags.append(f'<link rel="alternate" hreflang="{l}" href="https://www.antoniocervigni.it/{l}/{fname}">')
+    tags.append(f'<link rel="alternate" hreflang="x-default" href="https://www.antoniocervigni.it/{base}">')
+    return '\n'.join(tags)+'\n'
 def lang_switch(cur,curlang='it'):
     links=LANG_LINKS.get(cur,{})
     items=[('it','IT', cur if curlang!='it' else None)]
@@ -247,7 +254,7 @@ def page(fname,title,desc,body,extra_head=''):
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/antonio.jpg">
 <link rel="canonical" href="https://www.antoniocervigni.it/{'' if fname=='index.html' else fname}">
-<meta name="google-site-verification" content="oAqAZoIw_TDVErMqa6pE4PqYRUx2FD87C9n0qi3HKB4" />
+{_hreflang(fname)}<meta name="google-site-verification" content="oAqAZoIw_TDVErMqa6pE4PqYRUx2FD87C9n0qi3HKB4" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
