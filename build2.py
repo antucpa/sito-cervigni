@@ -160,8 +160,7 @@ NAV=[('index.html','Home'),('chi-sono.html','Chi sono'),('SUB','Di cosa mi occup
 # Pagine di cui esiste gia' una versione EN/ES pronta (percorso relativo alla cartella site/).
 # Si aggiungono voci qui man mano che altre pagine vengono tradotte.
 LANG_LINKS={
-    'index.html':{'en':'en/index.html','es':'es/index.html'},
-    'chi-sono.html':{'en':'en/chi-sono.html','es':'es/chi-sono.html'},
+    # si aggiungono voci qui SOLO quando la pagina en/XX.html e es/XX.html esiste davvero
 }
 def lang_switch(cur,curlang='it'):
     links=LANG_LINKS.get(cur,{})
