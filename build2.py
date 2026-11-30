@@ -159,7 +159,8 @@ SUB=[('come-lavoro.html','Come lavoro'),('index.html#percorsi-e-situazioni','Per
 NAV=[('index.html','Home'),('chi-sono.html','Chi sono'),('SUB','Di cosa mi occupo'),('scritti.html','Scritti'),('internazionale.html','Attività internazionale'),('index.html#faq','FAQ'),('contatti.html','Contatti')]
 # Pagine di cui esiste gia' una versione EN/ES pronta (percorso relativo alla cartella site/).
 # Si aggiungono voci qui man mano che altre pagine vengono tradotte.
-_READY_PAGES=['index.html','chi-sono.html','come-lavoro.html','test-sis.html','formazione.html','psicodramma.html','internazionale.html','contatti.html','grazie.html','privacy.html']
+_READY_PAGES=['index.html','chi-sono.html','come-lavoro.html','test-sis.html','formazione.html','psicodramma.html','internazionale.html','contatti.html','grazie.html','privacy.html',
+'scritti.html','amore-nome-della-distanza.html','parola-che-salva.html','sintomi-moderni.html','perturbante.html','amore-che-manca.html','capriccio.html','notte-dei-morti.html','notte-dei-bambini.html','india-ponti-persone-orizzonti.html']
 LANG_LINKS={f:{'en':'en/'+f,'es':'es/'+f} for f in _READY_PAGES}
 _HREFLANG_READY=set(_READY_PAGES)
 def _hreflang(fname):
