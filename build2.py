@@ -90,6 +90,10 @@ extra='''
 .dd:hover .ddm,.dd:focus-within .ddm{opacity:1;visibility:visible;transform:scale(1);pointer-events:auto}
 .ddm a{display:block;padding:10px 18px;border-bottom:0}
 .ddm a:hover{background:#F1ECE1}.ddm a[aria-current=page]{color:#9A4F20;font-weight:600;border-bottom:0}
+.langsw{font-size:13px;letter-spacing:.3px;color:#4A5F61;margin-left:4px;padding-left:18px;border-left:1px solid #D8D0BE}
+.langsw a{color:inherit;text-decoration:none}.langsw a:hover{color:#9A4F20}
+.langsw [aria-current]{color:#1F3A3D;font-weight:600}
+.mnav .langsw{display:block;border-left:0;padding-left:0;margin:14px 0 0;font-size:14px}
 .mnav{display:none}
 @media (max-width:900px){
 .nav{display:none}.mnav{display:block}
@@ -153,7 +157,27 @@ open(OUT+'styles.css','w',encoding='utf-8').write(fonts+css+extra)
 logo='<svg width="48" height="60" viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="30" r="9" fill="#B8622B"/><path d="M100 52 V222" stroke="#1F3A3D" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M36 58 C36 150 62 170 100 170 C138 170 164 150 164 58" stroke="#1F3A3D" stroke-width="14" stroke-linecap="round" fill="none"/></svg>'
 SUB=[('come-lavoro.html','Come lavoro'),('index.html#percorsi-e-situazioni','Percorsi'),('psicodramma.html','Psicodramma'),('test-sis.html','Il test SIS'),('formazione.html','Formazione e supervisione')]
 NAV=[('index.html','Home'),('chi-sono.html','Chi sono'),('SUB','Di cosa mi occupo'),('scritti.html','Scritti'),('internazionale.html','Attività internazionale'),('index.html#faq','FAQ'),('contatti.html','Contatti')]
-def header(cur):
+# Pagine di cui esiste gia' una versione EN/ES pronta (percorso relativo alla cartella site/).
+# Si aggiungono voci qui man mano che altre pagine vengono tradotte.
+LANG_LINKS={
+    'index.html':{'en':'en/index.html','es':'es/index.html'},
+    'chi-sono.html':{'en':'en/chi-sono.html','es':'es/chi-sono.html'},
+}
+def lang_switch(cur,curlang='it'):
+    links=LANG_LINKS.get(cur,{})
+    items=[('it','IT', cur if curlang!='it' else None)]
+    parts=[]
+    def seg(code,label,href):
+        if curlang==code: return f'<span aria-current="true">{label}</span>'
+        if href: return f'<a href="{href}">{label}</a>'
+        return None
+    seg_it=seg('it','IT', ('../'+cur) if curlang!='it' else None)
+    seg_en=seg('en','EN', links.get('en'))
+    seg_es=seg('es','ES', links.get('es'))
+    segs=[s for s in (seg_it,seg_en,seg_es) if s]
+    if len(segs)<2: return ''
+    return '<div class="langsw" aria-label="Lingua">'+' · '.join(segs)+'</div>'
+def header(cur,curlang='it'):
     def a(h,t): return f'<a href="{h}"'+(' aria-current="page"' if h==cur else '')+f'>{t}</a>'
     insub=any(h==cur for h,_ in SUB)
     desk=''; mob=''
@@ -163,9 +187,10 @@ def header(cur):
             mob+='<span class="mh">'+t+'</span>'+''.join(a(x,y).replace('<a ','<a class="ms" ',1) for x,y in SUB)
         else:
             desk+=a(h,t); mob+=a(h,t)
+    ls=lang_switch(cur,curlang)
     return (f'<header class="hd"><a class="brand" href="index.html" aria-label="Antonio Cervigni, home">{logo}<span>Dott. Antonio Cervigni</span></a>'
-            f'<nav class="nav" aria-label="Menu principale">{desk}</nav>'
-            f'<details class="mnav"><summary aria-label="Apri il menu"><span class="bars" aria-hidden="true"></span>Menu</summary><nav aria-label="Menu principale">{mob}</nav></details></header>\n')
+            f'<nav class="nav" aria-label="Menu principale">{desk}{ls}</nav>'
+            f'<details class="mnav"><summary aria-label="Apri il menu"><span class="bars" aria-hidden="true"></span>Menu</summary><nav aria-label="Menu principale">{mob}{ls}</nav></details></header>\n')
 footer=f'''<footer class="ft"><div class="in">
 <div><h3>Dott. Antonio Cervigni</h3><p>Psicologo, psicoterapeuta, psicodrammatista</p><p>Iscritto all'<a href="{ORD}" target="_blank" rel="noopener">Ordine degli Psicologi del Lazio</a> n. 15877</p><p><a href="test-sis.html">Il test SIS</a> · <a href="formazione.html">Formazione e supervisione</a></p></div>
 <div><h3>Studio</h3><p>Contrada Potenza 34, Fraz. Rotelli<br>Pollenza (MC)</p><p><a href="{MAPS}" target="_blank" rel="noopener">Come raggiungermi</a></p></div>
@@ -496,7 +521,7 @@ dove=dove.replace('{WA}',WA).replace('{SUBJ}',SUBJ).replace('{TEL}',TEL)
 page('psicodramma.html',"Psicodramma freudiano · Antonio Cervigni","Che cos'è lo psicodramma freudiano (psicoanalitico), come si svolge una seduta e a chi si rivolge. Gruppi a Pollenza (Macerata) con il Dott. Antonio Cervigni.",psi_h+dove+band)
 # INTERNAZIONALE
 intl=intl.replace("Dal 2018 partecipo a congressi e workshop in India, dove porto lo psicodramma analitico, e in Italia faccio conoscere la Somatic Inkblot Series: queste sono le tappe, con qualche immagine.","Dal 2018 partecipo a congressi e workshop in India, dove ho portato lo psicodramma analitico e dove il mio impegno è in costante crescita. A novembre 2026 sono ospite a Parigi della SEPT, la Société d'études du psychodrame pratique et théorique, proprio per raccontare questa esperienza. In Italia faccio conoscere la Somatic Inkblot Series: queste sono le tappe, con qualche immagine.")
-intl=intl.replace('<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Aprile 2026</div>','<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Novembre 2026</div><div class="tx"><b>Parigi (Francia).</b> Ospite della SEPT, la Société d\'études du psychodrame pratique et théorique, per parlare della mia esperienza di psicodramma in India.</div></div>\n<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Aprile 2026</div>',1)
+intl=intl.replace('<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Aprile 2026</div>','<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Novembre 2026</div><div class="tx"><b>Parigi (Francia).</b> Ospite della SEPT, la Société d\'études du psychodrame pratique et théorique, per parlare della mia esperienza di psicodramma in India.<div class="gal"><img src="img/p2026-sept-conferenza.jpg" alt="Giornata di studio della SEPT a Parigi, novembre 2026" loading="lazy"><img src="img/p2026-sept-gruppo.jpg" alt="Con i colleghi della SEPT a Parigi, novembre 2026" loading="lazy"><img src="img/p2026-sept-casa.jpg" alt="Un momento conviviale con i colleghi della SEPT, Parigi, novembre 2026" loading="lazy"></div></div></div>\n<div class="row" style="border-color: #3D5C5F"><div class="yr" style="color: #E8B48F">Aprile 2026</div>',1)
 
 NC='<a href="https://www.nicolecompagnoni.it" target="_blank" rel="noopener">Dott.ssa Nicole Compagnoni</a>'
 intl=intl.replace("Dalle Marche all'India","Un lavoro che attraversa i confini",1)
