@@ -562,17 +562,6 @@ page('contatti.html',"Contatti · Antonio Cervigni, psicologo a Pollenza (Macera
 priv_body=open(SC+'privacy_body.html',encoding='utf-8').read()
 page('privacy.html',"Informativa sulla privacy · Antonio Cervigni","Informativa sul trattamento dei dati personali del sito del Dott. Antonio Cervigni, psicologo e psicoterapeuta.",priv_body)
 [os.remove(OUT+x) for x in ('invia.php','test.php') if os.path.exists(OUT+x)]
-
-_pages=sorted(f for f in os.listdir(OUT) if f.endswith('.html') and f!='grazie.html')
-_pr={'index.html':'1.0','test-sis.html':'0.8','formazione.html':'0.7','come-lavoro.html':'0.8','chi-sono.html':'0.8','contatti.html':'0.8','psicodramma.html':'0.8'}
-open(OUT+'sitemap.xml','w',encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>https://www.antoniocervigni.it/%s</loc><lastmod>2026-11-12</lastmod><priority>%s</priority></url>\n'%('' if f=='index.html' else f,_pr.get(f,'0.6')) for f in _pages)+'</urlset>\n')
-open(OUT+'robots.txt','w').write('User-agent: *\nAllow: /\nDisallow: /grazie.html\n\nSitemap: https://www.antoniocervigni.it/sitemap.xml\n')
-open(OUT+'.htaccess','w').write('''RewriteEngine On
-
-# Porta il dominio senza www su quello con www (indirizzo canonico)
-RewriteCond %{HTTP_HOST} ^antoniocervigni\\.it$ [NC]
-RewriteRule ^(.*)$ https://www.antoniocervigni.it/$1 [L,R=301]
-''')
 print('built')
 
 # SCRITTI
@@ -719,3 +708,32 @@ scr=f'''<div class="wrap" style="padding-top: 24px">
 </div>
 '''
 page('scritti.html',"Scritti e interventi · Antonio Cervigni","Articoli scritti da Antonio Cervigni: psicoanalisi, letteratura e vita quotidiana.",scr+band)
+
+# ---- SEO: sitemap, robots, .htaccess (generati per ultimi, a sito completo) ----
+_pages=sorted(f for f in os.listdir(OUT) if f.endswith('.html') and f!='grazie.html')
+_pr={'index.html':'1.0','test-sis.html':'0.8','formazione.html':'0.7','come-lavoro.html':'0.8','chi-sono.html':'0.8','contatti.html':'0.8','psicodramma.html':'0.8','scritti.html':'0.7','internazionale.html':'0.7'}
+def _sm_entry(loc,pr):
+    alts=''
+    fn=loc.rsplit('/',1)[-1] or 'index.html'
+    if fn in _HREFLANG_READY:
+        base='' if fn=='index.html' else fn
+        alts+='<xhtml:link rel="alternate" hreflang="it" href="https://www.antoniocervigni.it/%s"/>\n'%base
+        for l in ('en','es'): alts+='<xhtml:link rel="alternate" hreflang="%s" href="https://www.antoniocervigni.it/%s/%s"/>\n'%(l,l,fn)
+        alts+='<xhtml:link rel="alternate" hreflang="x-default" href="https://www.antoniocervigni.it/%s"/>\n'%base
+    return '<url><loc>%s</loc>\n%s<lastmod>2026-11-30</lastmod><priority>%s</priority></url>\n'%(loc,alts,pr)
+_sm=''
+for f in _pages:
+    _sm+=_sm_entry('https://www.antoniocervigni.it/'+('' if f=='index.html' else f),_pr.get(f,'0.6'))
+for lg in ('en','es'):
+    for f in _READY_PAGES:
+        if f=='grazie.html': continue
+        _sm+=_sm_entry('https://www.antoniocervigni.it/%s/%s'%(lg,f),_pr.get(f,'0.6'))
+open(OUT+'sitemap.xml','w',encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+_sm+'</urlset>\n')
+open(OUT+'robots.txt','w').write('User-agent: *\nAllow: /\nDisallow: /grazie.html\nDisallow: /en/grazie.html\nDisallow: /es/grazie.html\n\nSitemap: https://www.antoniocervigni.it/sitemap.xml\n')
+open(OUT+'.htaccess','w').write('''RewriteEngine On
+
+# Porta il dominio senza www su quello con www (indirizzo canonico)
+RewriteCond %{HTTP_HOST} ^antoniocervigni\\.it$ [NC]
+RewriteRule ^(.*)$ https://www.antoniocervigni.it/$1 [L,R=301]
+''')
+print('sitemap, robots.txt e .htaccess aggiornati (IT + EN + ES)')
